@@ -1,15 +1,23 @@
+using FoodTrack.Core.Interfaces;
+using FoodTrack.Core.Services;
+using FoodTrack.Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Registrar repositorios en memoria
+builder.Services.AddSingleton<IFoodTruckRepository, FoodTruckRepository>();
+builder.Services.AddSingleton<IOrderRepository, OrderRepository>();
+builder.Services.AddSingleton<IEventLogRepository, EventLogRepository>();
+
+// Registrar servicios de aplicación
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -17,9 +25,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
